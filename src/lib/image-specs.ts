@@ -19,11 +19,14 @@ export const CV_PAGE: ImageSpec = {
   sizes: '(max-width: 1080px) min(51vw, 12.5rem), 15rem',
 }
 
-export const SCREENSHOT: ImageSpec = {
-  width: 1280,
-  height: 800,
-  widths: [640, 1280, 1920],
-  sizes: '92vw',
+/** A screenshot keeps its own shape and is never enlarged past its own width. */
+export function screenshotSpec(width: number, height: number): ImageSpec {
+  return {
+    width,
+    height,
+    widths: [...[480, 960].filter((smaller) => smaller < width), width],
+    sizes: `min(92vw, ${width}px)`,
+  }
 }
 
 export const IMAGE_FORMATS = ['avif', 'webp'] as const

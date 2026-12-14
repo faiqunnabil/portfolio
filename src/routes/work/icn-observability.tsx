@@ -52,7 +52,7 @@ function IcnMonitoring() {
           The dashboards are for looking into a problem. The alerts mean we hear about it without
           keeping a dashboard open.
         </p>
-        <ScreenshotSlot {...screenshots.icnCluster} />
+        <ScreenshotSlot {...screenshots.icnDashboards} />
         <ScreenshotSlot {...screenshots.icnNetwork} />
         <ScreenshotSlot {...screenshots.icnAlert} />
       </Section>

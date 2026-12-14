@@ -112,7 +112,7 @@ function StyleGuide() {
           <div className="max-w-72 p-6">
             <ProfilePhoto />
           </div>
-          <ScreenshotSlot {...screenshots.icnCluster} />
+          <ScreenshotSlot {...screenshots.icnAlert} />
         </Section>
       </div>
     </div>

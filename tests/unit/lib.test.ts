@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { PROFILE_PHOTO, srcSet, variantPath } from '../../src/lib/image-specs.ts'
+import { PROFILE_PHOTO, screenshotSpec, srcSet, variantPath } from '../../src/lib/image-specs.ts'
 import { percentOf } from '../../src/lib/scale.ts'
 
 describe('percentOf', () => {
@@ -29,6 +29,11 @@ describe('image variants', () => {
       srcSet('/images/profile.jpg', PROFILE_PHOTO, 'webp'),
       '/generated/profile-320.webp 320w, /generated/profile-480.webp 480w, /generated/profile-800.webp 800w',
     )
+  })
+
+  it('never lists a screenshot wider than its file', () => {
+    assert.deepEqual(screenshotSpec(575, 352).widths, [480, 575])
+    assert.deepEqual(screenshotSpec(1398, 881).widths, [480, 960, 1398])
   })
 
   it('keeps the profile photo at 4:5', () => {

@@ -220,24 +220,17 @@
 }
 
 .slot {
-  margin-top: 0.875rem;
+  width: fit-content;
+  margin-top: 1.75rem;
 }
 
 .slot img {
-  width: 100%;
-  height: auto;
-  border-radius: 1.125rem;
+  border-radius: 0.75rem;
 }
 
 .slot figcaption {
   margin-top: 0.5rem;
   font-size: 0.95rem;
-}
-
-.slot[data-empty] {
-  padding: 1.375rem;
-  border: 3px dashed;
-  border-radius: 1.125rem;
 }
 
 .next {

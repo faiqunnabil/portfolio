@@ -1,21 +1,13 @@
-import { SCREENSHOT } from '~/lib/image-specs'
+import { screenshotSpec } from '~/lib/image-specs'
 import type { Screenshot } from '~/site.config'
 
 import { LocalImage } from './local-image'
 
-export function ScreenshotSlot({ src, title, alt }: Screenshot) {
-  if (!src) {
-    return (
-      <div data-testid="screenshot-slot" data-empty="" className="slot">
-        Screenshot to add: {title}
-      </div>
-    )
-  }
-
+export function ScreenshotSlot({ src, width, height, caption, alt }: Screenshot) {
   return (
-    <figure data-testid="screenshot-slot" className="slot">
-      <LocalImage src={src} alt={alt} spec={SCREENSHOT} />
-      <figcaption>{title}</figcaption>
+    <figure className="slot">
+      <LocalImage src={src} alt={alt} spec={screenshotSpec(width, height)} />
+      <figcaption>{caption}</figcaption>
     </figure>
   )
 }

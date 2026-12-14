@@ -1,4 +1,4 @@
-import { CV_PAGE, PROFILE_PHOTO, SCREENSHOT } from './lib/image-specs.ts'
+import { CV_PAGE, PROFILE_PHOTO, screenshotSpec } from './lib/image-specs.ts'
 
 type LocalImage = `/images/${string}`
 
@@ -30,43 +30,56 @@ export const site: SiteConfig = {
 }
 
 export interface Screenshot {
-  src: LocalImage | null
-  title: string
+  src: LocalImage
+  width: number
+  height: number
+  caption: string
   alt: string
 }
 
 export const screenshots = {
-  icnCluster: {
-    src: null,
-    title: 'Grafana cluster dashboard',
-    alt: 'Grafana dashboard showing the state of the 15 Proxmox nodes in the ICN lab',
+  icnDashboards: {
+    src: '/images/icn-dashboards.png',
+    width: 1015,
+    height: 555,
+    caption: 'Our 8 dashboards: 3 for the network and 5 for Proxmox',
+    alt: 'List of Grafana dashboards in two folders, Network Lab and Proxmox',
   },
   icnNetwork: {
-    src: null,
-    title: 'Grafana network dashboard',
-    alt: 'Grafana dashboard showing ports, optical signal, and campus routing in the ICN lab',
+    src: '/images/icn-network.png',
+    width: 1414,
+    height: 901,
+    caption: 'One day of the lab network. I covered the DNS address.',
+    alt: 'Grafana dashboard with reachability, latency, packet loss, and switch uplink traffic over 24 hours',
   },
   icnAlert: {
-    src: null,
-    title: 'an alert in Discord',
-    alt: 'Discord message sent by one of the alert rules in the ICN lab',
+    src: '/images/icn-alert.png',
+    width: 599,
+    height: 376,
+    caption: 'An alert in Discord, sent when a storage was 94% full',
+    alt: 'Discord message from Grafana: storage almost full, with a warning to free up space or extend it',
   },
   bccRequest: {
-    src: null,
-    title: 'request approval',
-    alt: 'BCC provisioning portal showing a machine request waiting for approval',
+    src: '/images/bcc-request.png',
+    width: 784,
+    height: 888,
+    caption: 'A test request of mine, waiting for approval. I covered a name and a phone number.',
+    alt: 'Request in the BCC portal with its loan dates, template, resource limit, server name, and an automatic IP address',
   },
   bccGuest: {
-    src: null,
-    title: 'a machine with SSH ready',
-    alt: 'BCC provisioning portal showing a new machine with its address and expiry date',
+    src: '/images/bcc-ssh.png',
+    width: 664,
+    height: 276,
+    caption: 'The machine from that request, open over SSH. I covered the addresses.',
+    alt: 'Terminal logged in over SSH to an Ubuntu 24.04 machine named muhammad-playground',
   },
 } satisfies Record<string, Screenshot>
 
 export const configuredImages = [
   ...(site.profilePhoto ? [{ src: site.profilePhoto, spec: PROFILE_PHOTO }] : []),
   ...site.cv.pages.map((src) => ({ src, spec: CV_PAGE })),
-  ...Object.values<Screenshot>(screenshots).flatMap(({ src }) =>
-    src ? [{ src, spec: SCREENSHOT }] : [],
-  ),
+  ...Object.values<Screenshot>(screenshots).map(({ src, width, height }) => ({
+    src,
+    spec: screenshotSpec(width, height),
+  })),
 ]
