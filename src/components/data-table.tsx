@@ -1,6 +1,4 @@
-import { Table, TableCell, TableHead, TableHeader, TableRow } from './ui/table'
-
-const SHORT_VALUE = 14
+import { Table } from './ui/table'
 
 interface DataTableProps {
   label: string
@@ -12,30 +10,23 @@ interface DataTableProps {
 export function DataTable({ label, columns, rows }: DataTableProps) {
   return (
     <Table aria-label={label}>
-      <TableHeader>
-        <TableRow>
+      <thead>
+        <tr>
           {columns.map((column) => (
-            <TableHead key={column} scope="col">
+            <th key={column} scope="col">
               {column}
-            </TableHead>
+            </th>
           ))}
-        </TableRow>
-      </TableHeader>
+        </tr>
+      </thead>
       <tbody>
         {rows.map(([heading, ...cells]) => (
-          <TableRow key={heading}>
-            <TableHead scope="row" className="min-w-28 font-normal sm:min-w-36">
-              {heading}
-            </TableHead>
+          <tr key={heading}>
+            <th scope="row">{heading}</th>
             {cells.map((cell, index) => (
-              <TableCell
-                key={columns[index + 1]}
-                className={cell.length < SHORT_VALUE ? 'whitespace-nowrap' : 'min-w-36'}
-              >
-                {cell}
-              </TableCell>
+              <td key={columns[index + 1]}>{cell}</td>
             ))}
-          </TableRow>
+          </tr>
         ))}
       </tbody>
     </Table>
