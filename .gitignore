@@ -1,0 +1,14 @@
+node_modules/
+.output/
+.nitro/
+.tanstack/
+.vercel/
+dist/
+public/generated/
+test-results/
+playwright-report/
+.lighthouse/
+.env
+.env.*
+!.env.example
+*.log
