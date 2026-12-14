@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+@import './styles/connector.css' layer(components);
+@import './styles/lab-map.css' layer(components);
+@import './styles/charts.css' layer(components);
+
+@font-face {
+  font-family: 'B612';
+  src: url('@fontsource/b612/files/b612-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'B612';
+  src: url('@fontsource/b612/files/b612-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Spline Sans Mono';
+  src: url('@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Metric-matched fallback, so the swap to B612 does not move the layout. */
+@font-face {
+  font-family: 'B612 Fallback';
+  src: local('Verdana'), local('DejaVu Sans');
+  size-adjust: 92%;
+  ascent-override: 106%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  --color-*: initial;
+  --color-ground: light-dark(#cbd0cc, #24292c);
+  --color-sheet: light-dark(#dfe3df, #2f3639);
+  --color-well: light-dark(#b9c0bb, #1a1e20);
+  --color-ink: light-dark(#111416, #e8ebe7);
+  --color-ink-soft: light-dark(#3b4340, #b4bcb8);
+  --color-rule: light-dark(#98a19b, #4d575b);
+  --color-signal: #f9a800;
+  --color-on-signal: #111416;
+
+  --font-sans: 'B612', 'B612 Fallback', sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+
+  --radius-*: initial;
+  --radius-plate: 3px;
+
+  --ease-seat: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    accent-color: var(--color-ink);
+    scroll-padding-top: 1.5rem;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    letter-spacing: -0.012em;
+    word-spacing: -0.05em;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    word-spacing: -0.04em;
+    line-height: 1.12;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  code,
+  .font-mono {
+    letter-spacing: -0.01em;
+    word-spacing: 0;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+  }
+
+  :where(a, button, summary):not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible,
+  [data-force='focus'] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-signal);
+    border-radius: 1px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .case-body > * + * {
+    margin-top: 1.5rem;
+  }
+
+  .case-body > * + h3 {
+    margin-top: 2.5rem;
+  }
+
+  .case-body > h3 {
+    font-size: 1.25rem;
+  }
+
+  .case-body > h3 + * {
+    margin-top: 0.75rem;
+  }
+
+  .case-body :where(p, ul:not([class])) {
+    max-width: 68ch;
+  }
+
+  .case-body > ul:not([class]) {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    list-style: square;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 140ms;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}

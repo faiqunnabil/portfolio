@@ -1,0 +1,97 @@
+.bar-track {
+  height: 1.25rem;
+  background: var(--color-well);
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--color-ink);
+  border-radius: 0 2px 2px 0;
+}
+
+.bar-fill[data-tone='baseline'] {
+  background: var(--color-ink-soft);
+  opacity: 0.75;
+}
+
+.range-plot {
+  position: relative;
+  height: 2.5rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.range-line {
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--color-ink);
+}
+
+.range-mark {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-ground);
+  transform: translate(-50%, -50%);
+}
+
+.range-mark[data-mark='median'] {
+  width: 4px;
+  height: 20px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--color-ink);
+}
+
+.range-mark[data-mark='average'] {
+  border-radius: 0;
+  background: var(--color-signal);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(var(--months), minmax(0, 1fr));
+  align-items: center;
+  height: 1.5rem;
+  background: linear-gradient(var(--color-rule), var(--color-rule)) center / 100% 1px no-repeat;
+}
+
+.timeline > span {
+  height: 0.5rem;
+  background: var(--color-ink);
+}
+
+.flow > li {
+  position: relative;
+}
+
+.flow > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  background: var(--color-ink);
+  top: 100%;
+  left: 1.5rem;
+  width: 2px;
+  height: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .flow[data-direction='row'] > li:not(:last-child)::after {
+    top: calc(50% - 1px);
+    left: 100%;
+    width: 1.5rem;
+    height: 2px;
+  }
+}
+
+/* The edge shade shows only while there is more table to scroll to. */
+.table-scroll {
+  background:
+    linear-gradient(to left, var(--color-ground) 40%, transparent) right / 2.5rem 100% no-repeat
+      local,
+    linear-gradient(to left, var(--color-rule), transparent) right / 1rem 100% no-repeat scroll;
+}
