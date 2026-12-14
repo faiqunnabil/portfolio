@@ -12,7 +12,7 @@ interface PageHead {
 export function pageHead({ title, description, path, index = true }: PageHead) {
   const url = new URL(path, site.url).href
   const image = new URL(site.openGraphImage ?? DEFAULT_OPEN_GRAPH_IMAGE, site.url).href
-  const imageAlt = `${site.name}, infrastructure and backend engineering`
+  const imageAlt = `${site.name}, Informatics Engineering student at Universitas Brawijaya`
 
   return {
     meta: [

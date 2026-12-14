@@ -5,46 +5,43 @@ import { chromium } from '@playwright/test'
 
 import { site } from '../src/site.config.ts'
 
-const NODES = 15
-const INCIDENT_NODE = 3
-
 const root = join(import.meta.dirname, '..')
+const font = await readFile(
+  join(root, 'node_modules/@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2'),
+  'base64',
+)
 
-async function fontFace(weight: 400 | 700) {
-  const file = join(root, `node_modules/@fontsource/b612/files/b612-latin-${weight}-normal.woff2`)
-  const data = await readFile(file, 'base64')
-  return `@font-face { font-family: B612; font-weight: ${weight}; src: url(data:font/woff2;base64,${data}) }`
-}
-
-const servers = Array.from(
-  { length: NODES },
-  (_, index) => `<i${index + 1 === INCIDENT_NODE ? ' class="incident"' : ''}></i>`,
-).join('')
+const [first, middle, last] = site.name.split(' ')
 
 const html = `<!doctype html>
 <style>
-  ${await fontFace(400)}
-  ${await fontFace(700)}
-  body { margin: 0; width: 1200px; height: 630px; box-sizing: border-box; padding: 72px 72px 0;
-    display: flex; flex-direction: column; background: #cbd0cc; color: #111416; font-family: B612; }
-  h1 { margin: 0; font-size: 104px; line-height: 0.98; letter-spacing: -0.04em; }
-  p { margin: 28px 0 0; font-size: 32px; line-height: 1.35; letter-spacing: -0.015em; }
-  div { margin-top: auto; display: grid; grid-template-columns: repeat(${NODES}, 1fr); gap: 12px;
-    padding-top: 28px; position: relative; }
-  div::before { content: ''; position: absolute; inset: 0 -72px auto; height: 4px; background: #111416; }
-  i { position: relative; height: 132px; border: 4px solid #111416; border-bottom: 0;
-    border-radius: 4px 4px 0 0; background: #dfe3df; }
-  i::before { content: ''; position: absolute; bottom: 100%; left: calc(50% - 2px); width: 4px;
-    height: 28px; background: #111416; }
-  .incident { background: #f9a800; }
+  @font-face { font-family: Anybody; font-weight: 100 900; font-stretch: 50% 150%;
+    src: url(data:font/woff2;base64,${font}) }
+  body { margin: 0; width: 1200px; height: 630px; display: grid;
+    grid-template: repeat(3, 210px) / 720px 480px; font-family: Anybody; text-transform: uppercase; }
+  div { display: flex; align-items: center; padding: 0 36px; overflow: hidden; }
+  b { font-size: 226px; font-weight: 900; line-height: 1; white-space: nowrap; }
+  p { margin: 0; font-size: 43px; font-weight: 800; font-stretch: 78%; line-height: 1.08;
+    text-transform: none; }
 </style>
-<h1>Muhammad<br>Hafizh Faiqunnabil</h1>
-<p>Infrastructure and backend engineering<br>${new URL(site.url).host}</p>
-<div>${servers}</div>`
+<div style="grid-column: 1 / -1; background: #ffcb05; color: #1b1204"><b>${first}</b></div>
+<div style="background: #63dcff; color: #03202b"><b>${middle}</b></div>
+<div style="background: #5a22d6; color: #fff"><p>Informatics Engineering student at Universitas Brawijaya</p></div>
+<div style="grid-column: 1 / -1; background: #ff4f1f; color: #1c0903"><b>${last}</b></div>`
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
 await page.setContent(html)
-await page.evaluate(() => document.fonts.ready.then(() => undefined))
+await page.evaluate(async () => {
+  await document.fonts.ready
+  for (const word of document.querySelectorAll('b')) {
+    const room = (word.parentElement?.clientWidth ?? 0) - 72
+    let stretch = 150
+    do word.style.fontStretch = `${stretch}%`
+    while (word.offsetWidth > room && --stretch >= 50)
+    word.style.transformOrigin = '0 50%'
+    word.style.transform = `scaleX(${room / word.offsetWidth})`
+  }
+})
 await page.screenshot({ path: join(root, 'public/images/og-default.png') })
 await browser.close()
