@@ -1,65 +1,51 @@
 @import 'tailwindcss';
-@import './styles/connector.css' layer(components);
-@import './styles/lab-map.css' layer(components);
-@import './styles/charts.css' layer(components);
+@import './styles/worlds.css' layer(components);
+@import './styles/landing.css' layer(components);
+@import './styles/timeline.css' layer(components);
+@import './styles/study.css' layer(components);
 
 @font-face {
-  font-family: 'B612';
-  src: url('@fontsource/b612/files/b612-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Anybody';
+  src: url('@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'B612';
-  src: url('@fontsource/b612/files/b612-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Spline Sans Mono';
-  src: url('@fontsource-variable/spline-sans-mono/files/spline-sans-mono-latin-wght-normal.woff2')
+  font-family: 'Instrument Sans';
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2')
     format('woff2');
-  font-weight: 300 700;
+  font-weight: 400 700;
   font-display: swap;
-}
-
-/* Metric-matched fallback, so the swap to B612 does not move the layout. */
-@font-face {
-  font-family: 'B612 Fallback';
-  src: local('Verdana'), local('DejaVu Sans');
-  size-adjust: 92%;
-  ascent-override: 106%;
-  descent-override: 28%;
-  line-gap-override: 0%;
 }
 
 @theme {
   --color-*: initial;
-  --color-ground: light-dark(#cbd0cc, #24292c);
-  --color-sheet: light-dark(#dfe3df, #2f3639);
-  --color-well: light-dark(#b9c0bb, #1a1e20);
-  --color-ink: light-dark(#111416, #e8ebe7);
-  --color-ink-soft: light-dark(#3b4340, #b4bcb8);
-  --color-rule: light-dark(#98a19b, #4d575b);
-  --color-signal: #f9a800;
-  --color-on-signal: #111416;
+  --color-sun: #ffcb05;
+  --color-fire: #ff4f1f;
+  --color-sea: #1f35ff;
+  --color-leaf: #00c76c;
+  --color-rose: #ff8fd0;
+  --color-grape: #5a22d6;
+  --color-sky: #63dcff;
 
-  --font-sans: 'B612', 'B612 Fallback', sans-serif;
-  --font-mono: 'Spline Sans Mono', ui-monospace, monospace;
+  --font-sans: 'Instrument Sans', sans-serif;
+  --font-display: 'Anybody', sans-serif;
 
-  --radius-*: initial;
-  --radius-plate: 3px;
-
-  --ease-seat: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   :root {
     color-scheme: light dark;
-    accent-color: var(--color-ink);
-    scroll-padding-top: 1.5rem;
+
+    /* On very large screens everything grows with the window. Browser zoom still works. */
+    font-size: max(100%, min(0.8vw, 1.5vh));
+
+    --gutter: max(clamp(1.125rem, 4vw, 4.5rem), (100vw - 112rem) / 2);
+    --clear-nav: clamp(5.5rem, 12svh, 7.5rem);
+    --curve: clamp(1.75rem, 4vw, 4rem);
   }
 
   :root[data-theme='light'] {
@@ -76,54 +62,36 @@
   }
 
   body {
-    background: var(--color-ground);
-    color: var(--color-ink);
+    background: #1b1204;
     font-family: var(--font-sans);
     font-size: 1.0625rem;
-    line-height: 1.6;
-    letter-spacing: -0.012em;
-    word-spacing: -0.05em;
-    text-rendering: optimizeLegibility;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,
   h2,
   h3 {
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    word-spacing: -0.04em;
-    line-height: 1.12;
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.015em;
     text-wrap: balance;
     overflow-wrap: break-word;
-  }
-
-  p,
-  li,
-  dd {
-    text-wrap: pretty;
-  }
-
-  code,
-  .font-mono {
-    letter-spacing: -0.01em;
-    word-spacing: 0;
-  }
-
-  ::selection {
-    background: var(--color-signal);
-    color: var(--color-on-signal);
   }
 
   :where(a, button, summary):not(:disabled) {
     cursor: pointer;
   }
 
-  :focus-visible,
-  [data-force='focus'] {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 3px var(--color-signal);
-    border-radius: 1px;
+  :focus-visible {
+    outline: 4px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  /* Moving focus upwards must not leave a control under the fixed navigation. */
+  main :is(a, button, summary) {
+    scroll-margin-block: var(--clear-nav) 1rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -140,34 +108,9 @@
       transition: none !important;
     }
   }
-}
 
-@layer components {
-  .case-body > * + * {
-    margin-top: 1.5rem;
-  }
-
-  .case-body > * + h3 {
-    margin-top: 2.5rem;
-  }
-
-  .case-body > h3 {
-    font-size: 1.25rem;
-  }
-
-  .case-body > h3 + * {
-    margin-top: 0.75rem;
-  }
-
-  .case-body :where(p, ul:not([class])) {
-    max-width: 68ch;
-  }
-
-  .case-body > ul:not([class]) {
-    display: grid;
-    gap: 0.5rem;
-    padding-left: 1.1rem;
-    list-style: square;
+  :root[data-motion='off'] :is(*, ::before, ::after) {
+    animation: none !important;
   }
 }
 
@@ -176,14 +119,39 @@
     navigation: auto;
   }
 
-  ::view-transition-group(root) {
-    animation-duration: 140ms;
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    z-index: 2;
+    animation: flood 0.85s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  ::view-transition-group(title) {
+    z-index: 5;
+    animation-duration: 0.85s;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(title),
+  ::view-transition-new(title) {
+    width: auto;
+    height: 100%;
+  }
+
+  ::view-transition-group(nav) {
+    z-index: 9;
   }
 }
 
-@utility shell {
-  width: 100%;
-  max-width: 76rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+@keyframes flood {
+  from {
+    clip-path: circle(0 at var(--flood-x, 50%) var(--flood-y, 50%));
+  }
+  to {
+    clip-path: circle(142vmax at var(--flood-x, 50%) var(--flood-y, 50%));
+  }
 }
