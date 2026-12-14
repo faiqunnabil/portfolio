@@ -43,7 +43,7 @@ TypeScript checks the content, and the e2e suite fails if the landing page loses
 
 The alt text, dimensions, and AVIF and WebP sizes follow from that value. `null` shows the initials instead.
 
-Screenshots work the same way: add the file to `public/images/` and set `src` on its entry in `screenshots`. They are cropped to 16:10. For the Open Graph image, add a 1200×630 PNG or JPEG and set `openGraphImage`. While it is `null`, the site uses `og-default.png`, which `npm run og` draws.
+For a screenshot, add the file to `public/images/` and set `src`, `width`, and `height` on its entry in `screenshots`. This repository is public, so cover names, phone numbers, and addresses in the file itself first. For the Open Graph image, add a 1200×630 PNG or JPEG and set `openGraphImage`. While it is `null`, the site uses `og-default.png`, which `npm run og` draws.
 
 ### Swap the CV
 
