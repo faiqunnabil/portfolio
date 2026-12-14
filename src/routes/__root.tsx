@@ -1,22 +1,24 @@
-import regularFont from '@fontsource/b612/files/b612-latin-400-normal.woff2?url'
-import boldFont from '@fontsource/b612/files/b612-latin-700-normal.woff2?url'
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
+import displayFont from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url'
+import textFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router'
 
 import { SiteFooter, SiteHeader } from '~/components/site-chrome'
+import { toneOf } from '~/content/projects'
 
-const THEME_SCRIPT = `(()=>{let t;try{t=localStorage.getItem('theme')}catch{}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()`
+/** Runs before the first paint: the saved theme, the pause choice, and where the color flood starts. */
+const HEAD_SCRIPT = `(()=>{const r=document.documentElement,g=(s,k)=>{try{return s().getItem(k)}catch{}},m=q=>matchMedia(q).matches,t=g(()=>localStorage,'theme'),o=g(()=>localStorage,'motion'),f=g(()=>sessionStorage,'flood');r.dataset.theme=t==='light'||t==='dark'?t:m('(prefers-color-scheme: dark)')?'dark':'light';r.dataset.motion=o==='on'||o==='off'?o:m('(prefers-reduced-motion: reduce)')?'off':'on';if(f){const[x,y]=f.split(' ');r.style.setProperty('--flood-x',x);r.style.setProperty('--flood-y',y)}})()`
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'theme-color', content: '#cbd0cc', media: '(prefers-color-scheme: light)' },
-      { name: 'theme-color', content: '#24292c', media: '(prefers-color-scheme: dark)' },
+      { name: 'theme-color', content: '#ffcb05', media: '(prefers-color-scheme: light)' },
+      { name: 'theme-color', content: '#1b1204', media: '(prefers-color-scheme: dark)' },
     ],
     links: [
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-      ...[regularFont, boldFont].map((href) => ({
+      ...[displayFont, textFont].map((href) => ({
         rel: 'preload',
         as: 'font',
         type: 'font/woff2',
@@ -30,20 +32,19 @@ export const Route = createRootRoute({
 })
 
 function RootDocument() {
+  const tone = useLocation({ select: ({ pathname }) => toneOf(pathname) })
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
-        <a
-          href="#main"
-          className="text-link focus:bg-sheet sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-10 focus:p-3"
-        >
+        <a href="#main" className="skip">
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader tone={tone} />
         <main id="main" tabIndex={-1} className="outline-none">
           <Outlet />
         </main>
@@ -56,17 +57,17 @@ function RootDocument() {
 
 function NotFound() {
   return (
-    <div className="shell grid gap-5 py-24">
+    <div className="study w-sun">
       <title>Page not found | Muhammad Hafizh Faiqunnabil</title>
       <meta name="robots" content="noindex" />
-      <h1 className="text-5xl">No page at this address</h1>
-      <p>
-        The link may be old or mistyped. The projects are listed on the{' '}
-        <a href="/#work" className="text-link">
-          home page
-        </a>
-        .
-      </p>
+      <header>
+        <h1 data-long="">No page at this address</h1>
+        <p>The link may be old or mistyped.</p>
+      </header>
+      <a className="next w-fire" href="/#work">
+        <small>My projects are on the home page</small>
+        See my work
+      </a>
     </div>
   )
 }
