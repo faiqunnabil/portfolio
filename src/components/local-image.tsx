@@ -5,11 +5,9 @@ interface LocalImageProps {
   src: string
   alt: string
   spec: ImageSpec
-  className?: string
-  priority?: boolean
 }
 
-export function LocalImage({ src, alt, spec, className, priority = false }: LocalImageProps) {
+export function LocalImage({ src, alt, spec }: LocalImageProps) {
   return (
     <picture>
       {IMAGE_FORMATS.map((format) => (
@@ -25,10 +23,8 @@ export function LocalImage({ src, alt, spec, className, priority = false }: Loca
         alt={alt}
         width={spec.width}
         height={spec.height}
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
+        loading="lazy"
         decoding="async"
-        className={className}
       />
     </picture>
   )

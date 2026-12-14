@@ -6,17 +6,24 @@ export interface ImageSpec {
 }
 
 export const PROFILE_PHOTO: ImageSpec = {
+  width: 480,
+  height: 600,
+  widths: [320, 480, 800],
+  sizes: '(max-width: 820px) min(78vw, 26rem), min(40vw, max(16rem, 53vh))',
+}
+
+export const CV_PAGE: ImageSpec = {
   width: 240,
-  height: 300,
-  widths: [240, 480, 720],
-  sizes: '(min-width: 64rem) 240px, (min-width: 40rem) 176px, 112px',
+  height: 340,
+  widths: [240, 480],
+  sizes: '(max-width: 1080px) min(51vw, 12.5rem), 15rem',
 }
 
 export const SCREENSHOT: ImageSpec = {
   width: 1280,
   height: 800,
   widths: [640, 1280, 1920],
-  sizes: '(min-width: 64rem) 880px, 100vw',
+  sizes: '92vw',
 }
 
 export const IMAGE_FORMATS = ['avif', 'webp'] as const
