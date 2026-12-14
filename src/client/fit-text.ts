@@ -169,7 +169,8 @@ class FitText {
       row.letters.forEach((letter, index) => {
         const stretch = clamp(low + letter.boost, MIN_STRETCH, MAX_STRETCH)
         const width = advanceOf(letter.text, stretch) * row.size
-        letter.element.style.fontStretch = `${stretch.toFixed(1)}%`
+        // Whole percents let the browser reuse letter shapes between frames.
+        letter.element.style.fontStretch = `${stretch.toFixed(0)}%`
         letter.element.style.width = `${width.toFixed(2)}px`
         if (!this.tall) letter.element.style.color = highlight(letter.boost, index + row.index * 2)
         letter.center = x + width / 2
