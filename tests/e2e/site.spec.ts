@@ -1,18 +1,42 @@
 import { readFile } from 'node:fs/promises'
 
 import { AxeBuilder } from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 import { site } from '../../src/site.config.ts'
 
 const PAGES = [
   { path: '/', heading: 'Muhammad Hafizh Faiqunnabil' },
-  { path: '/work/icn-observability', heading: 'ICN lab observability' },
+  { path: '/work/icn-observability', heading: 'ICN lab monitoring' },
   { path: '/work/clepsydra', heading: 'Clepsydra' },
   { path: '/work/bcc-provisioning-portal', heading: 'BCC provisioning portal' },
   { path: '/styleguide', heading: 'Style guide' },
 ]
 const PUBLIC_PAGES = PAGES.filter(({ path }) => path !== '/styleguide')
+
+/** Small phones to very large monitors, with phones on their side in between. */
+const SIZES = [
+  [320, 568],
+  [360, 740],
+  [430, 932],
+  [667, 375],
+  [768, 1024],
+  [844, 390],
+  [1024, 768],
+  [1280, 720],
+  [1920, 1080],
+  [2560, 1440],
+] as const
+
+const SECTIONS = ['about', 'work', 'experience', 'teaching', 'skills', 'contact']
+
+/** Distance from the top of the window to the panel that a section link points to. */
+const panelTop = (page: Page, id: string) =>
+  page.evaluate((target) => {
+    const panel = document.getElementById(target)?.nextElementSibling
+    return Math.abs(Math.round(panel?.getBoundingClientRect().top ?? Number.NaN))
+  }, id)
 
 const BANNED_COPY =
   /—|\b(passionate|driven|enthusiast|crafting|seamless|cutting-edge|leveraging)\b|turning ideas into reality|build something amazing/i
@@ -34,17 +58,22 @@ for (const { path, heading } of PAGES) {
       expect(errors).toEqual([])
     })
 
-    test('fits the viewport width', async ({ page, viewport }) => {
-      for (const width of [320, viewport?.width ?? 360]) {
-        await page.setViewportSize({ width, height: 740 })
+    test('fits every window size', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'sets its own sizes')
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      for (const [width, height] of SIZES) {
+        await page.setViewportSize({ width, height })
         await page.goto(path)
-        const overflow = await page.evaluate(() =>
+        const outside = await page.evaluate(() =>
           [...document.querySelectorAll('body *')]
-            .filter((element) => !element.closest('.overflow-x-auto, .sr-only'))
-            .filter((element) => element.getBoundingClientRect().right > innerWidth + 1)
+            .filter((element) => !element.closest('.table-scroll table, .sr-only, .skip, svg'))
+            .filter((element) => {
+              const { left, right } = element.getBoundingClientRect()
+              return right > innerWidth + 1 || left < -1
+            })
             .map((element) => element.outerHTML.slice(0, 120)),
         )
-        expect(overflow, `${width}px`).toEqual([])
+        expect(outside, `${width}x${height}`).toEqual([])
       }
     })
 
@@ -112,47 +141,102 @@ test('internal links resolve, including their fragments', async ({ page, request
   }
 })
 
-test('the CV downloads intact and the button confirms it', async ({ page }) => {
+test('every CV link opens the PDF in a new tab', async ({ page, request }) => {
   await page.goto('/')
-  const button = page.getByRole('link', { name: 'Download CV' }).first()
+  const links = page.locator(`a[href="${site.cv.href}"]`)
+  await expect(links).toHaveCount(3)
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAccessibleName(/CV.*\(PDF, new tab\)/)
+  }
 
-  const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
-
-  await expect(button).toHaveAttribute('data-state', 'done')
-  expect(download.suggestedFilename()).toBe(site.cv.fileName)
-  const served = await readFile(await download.path())
-  const source = await readFile(`public${site.cv.href}`)
-  expect(served.equals(source)).toBe(true)
-  await expect(button).not.toHaveAttribute('data-state', 'done')
+  const response = await request.get(site.cv.href)
+  expect(response.headers()['content-type']).toBe('application/pdf')
+  expect(response.headers()['content-disposition']).toBeUndefined()
+  expect((await response.body()).equals(await readFile(`public${site.cv.href}`))).toBe(true)
 })
 
-test('the photo slot shows the initials at 4:5 until a photo is set', async ({ page }) => {
-  test.skip(site.profilePhoto !== null, 'a photo is configured')
+test('the photo loads and keeps its 4:5 shape', async ({ page }) => {
   await page.goto('/')
-  const slot = page.getByTestId('profile-photo')
-  await expect(slot).toHaveText(site.initials)
-  const box = await slot.boundingBox()
-  expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(4 / 5, 1)
+  const photo = page.getByRole('img', { name: site.name })
+  await photo.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0)
+  expect(
+    await photo.evaluate((image: HTMLElement) => image.offsetWidth / image.offsetHeight),
+  ).toBeCloseTo(4 / 5, 1)
+})
+
+test('section links land on their panel, also after it is stuck or from another page', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const start of ['/', '/work/clepsydra']) {
+    await page.goto(start)
+    for (const id of [...SECTIONS, 'work', 'about']) {
+      await page.goto(`/#${id}`)
+      await expect.poll(() => panelTop(page, id), { message: `#${id} from ${start}` }).toBe(0)
+    }
+  }
+})
+
+test('the pause button stops the drawings and the choice survives navigation', async ({ page }) => {
+  await page.goto('/#work')
+  const pause = page.getByRole('button', { name: 'Pause animations' })
+  const packets = () => page.locator('#lab').innerHTML()
+  const moves = async () => {
+    const before = await packets()
+    await page.waitForTimeout(400)
+    return (await packets()) !== before
+  }
+  await expect.poll(moves).toBe(true)
+
+  await pause.click()
+  await expect(pause).toHaveAttribute('aria-pressed', 'true')
+  await page.waitForTimeout(100)
+  expect(await moves()).toBe(false)
+
+  await page.goto('/work/clepsydra')
+  await expect(pause).toHaveAttribute('aria-pressed', 'true')
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('every section can be read and nothing is stuck over it', async ({ page }) => {
+    await page.goto('/')
+    const headings = page.getByRole('heading', { level: 2 })
+    expect(await headings.count()).toBeGreaterThan(6)
+    for (const heading of await headings.all()) await expect(heading).toBeVisible()
+    await expect(page.locator('[data-stacked]')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: site.email })).toBeVisible()
+  })
 })
 
 test('the theme toggle switches both ways and survives navigation', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')
   const toggle = page.getByRole('button', { name: 'Dark theme' })
-  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const background = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector('.band .cell, .study')
+      return panel && getComputedStyle(panel).backgroundColor
+    })
   const light = await background()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
 
   await toggle.focus()
   await page.keyboard.press('Enter')
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-  expect(await background()).not.toBe(light)
+  await expect.poll(background).not.toBe(light)
 
   await page.goto('/work/clepsydra')
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-  expect(await background()).toBe(light)
+  await expect.poll(background).toBe(light)
 })
 
 test('reduced motion removes every animation and transition', async ({ page }) => {
@@ -184,7 +268,29 @@ test('the keyboard reaches the skip link first and focus is visible', async ({ p
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('link', { name: 'Download CV' }).first()).toBeFocused()
+  await expect(page.getByRole('link', { name: 'informatics student association' })).toBeFocused()
+})
+
+test('no panel or bar covers the control that has the keyboard focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const total = await page.locator('main :is(a[href], button, summary)').count()
+  await page.getByRole('main').focus()
+
+  for (const key of ['Tab', 'Shift+Tab']) {
+    for (let step = 0; step < total - 1; step += 1) {
+      await page.keyboard.press(key)
+      const covered = () =>
+        page.evaluate(() => {
+          const control = document.activeElement
+          if (!control?.closest('main')) return null
+          const { left, top, width, height } = control.getClientRects()[0] ?? new DOMRect()
+          const front = document.elementFromPoint(left + width / 2, top + height / 2)
+          return control.contains(front) ? null : control.outerHTML.slice(0, 120)
+        })
+      await expect.poll(covered, { message: `${key} ${step}` }).toBeNull()
+    }
+  }
 })
 
 test('the build writes every page as static HTML', async () => {
@@ -217,8 +323,7 @@ test('an unknown address returns a 404 page', async ({ page }) => {
 
 test('load results and manual times keep their qualifiers', async ({ page }) => {
   await page.goto('/')
-  const work = page.locator('#work')
-  await expect(work.getByText('Goodput under a simulated 2x overload')).toBeVisible()
-  await expect(work.getByText('By hand, estimated')).toBeVisible()
-  await expect(work.getByText('50 production test runs')).toBeVisible()
+  for (const text of ['simulated 2x overload', 'estimated 10 minutes', '50 production test runs']) {
+    await expect(page.getByText(text)).toBeVisible()
+  }
 })
