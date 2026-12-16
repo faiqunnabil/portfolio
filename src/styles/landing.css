@@ -1,0 +1,709 @@
+.bands {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 20rem;
+  overflow: clip;
+}
+
+.band {
+  flex: 1 1 0;
+  display: flex;
+  min-height: 0;
+  transition: flex-grow 1s var(--ease-out);
+}
+
+.band.big {
+  flex-grow: 1.45;
+}
+
+.band:first-child {
+  flex-grow: 1.3;
+}
+
+.band:first-child.big {
+  flex-grow: 1.75;
+}
+
+.cell {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+  padding: clamp(0.5rem, 2.4svh, 1.5rem) clamp(0.875rem, 2.2vw, 2.125rem);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: clip;
+  transition: flex-grow 0.9s var(--ease-out);
+}
+
+.band:first-child .cell {
+  padding-top: clamp(4.5rem, 10.5svh, 5.75rem);
+}
+
+.band:last-child .cell {
+  padding-bottom: clamp(1rem, 7.4svh, 4.5rem);
+}
+
+.duo .cell:first-child {
+  flex-grow: 1.75;
+}
+
+.duo:has(.role:hover) .cell:first-child {
+  flex-grow: 1.1;
+}
+
+.role {
+  align-items: center;
+  font: 800 clamp(1.05rem, min(2.75vw, 5.6svh), 3.1rem) / 1.04 var(--font-display);
+  font-stretch: 78%;
+  text-wrap: balance;
+}
+
+.fit {
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+.fit > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font: 900 100px var(--font-display);
+  fill: currentColor;
+}
+
+.cell .fit {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.fit-row {
+  display: flex;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  contain: layout style;
+}
+
+.fit-row span {
+  flex: none;
+  display: block;
+}
+
+.cell .fit-row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* Upright screens give the study line its own row. Landscape phones keep three bands. */
+@media (max-aspect-ratio: 1) {
+  .duo {
+    flex-direction: column;
+    flex-grow: 1.75;
+  }
+
+  .duo .cell:first-child,
+  .duo:has(.role:hover) .cell:first-child {
+    flex-grow: 1.9;
+  }
+
+  .role {
+    font-size: clamp(1.15rem, 5.9vw, 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .band {
+    animation: slide 1s var(--ease-out) both;
+  }
+
+  .band:nth-child(2) {
+    --from: 100%;
+    animation-delay: 0.08s;
+  }
+
+  .band:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(var(--from, -100%));
+  }
+}
+
+.about,
+.project {
+  display: grid;
+  align-items: center;
+  padding: var(--clear-nav) var(--gutter) clamp(2.5rem, 7svh, 4.5rem);
+  border-radius: var(--curve) var(--curve) 0 0;
+}
+
+.about {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1.75rem, 5vw, 6rem);
+}
+
+.about h2 {
+  font-size: clamp(2.4rem, 4.9vw, 5.4rem);
+}
+
+.about .lead {
+  margin-top: 1rem;
+  max-width: 60ch;
+  font-size: clamp(1.0625rem, 1.28vw, 1.28rem);
+}
+
+.pile {
+  position: relative;
+  justify-self: center;
+  width: min(86%, max(16rem, 53svh));
+  margin-block: 1.5rem;
+}
+
+.photo {
+  aspect-ratio: 4 / 5;
+  border-radius: 2.25rem;
+  background: #7d819e;
+  box-shadow: 1.125rem 1.125rem 0 var(--color-sea);
+  transform: rotate(-3deg);
+  transition: transform 0.6s var(--ease-out);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 2.25rem;
+  object-fit: cover;
+}
+
+.photo:hover {
+  transform: rotate(1.5deg) scale(1.02);
+}
+
+.photo-initials {
+  display: grid;
+  place-items: end start;
+  height: 100%;
+  padding: 1.5rem;
+  border-radius: inherit;
+  background: var(--color-sun);
+  color: #1b1204;
+  font-size: clamp(5rem, 11vw, 9rem);
+  font-stretch: 60%;
+}
+
+.sticker {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  rotate: var(--r);
+  padding: 0.5em 0.8em;
+  border-radius: 0.875rem;
+  font: 800 clamp(1.05rem, 1.55vw, 1.5rem) / 1.05 var(--font-display);
+  font-stretch: 84%;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  transition: scale 0.3s var(--ease-out);
+}
+
+.sticker:hover {
+  scale: 1.08;
+}
+
+.sticker:active {
+  cursor: grabbing;
+  scale: 1.14;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion='on'] .pile[data-state='waiting'] .sticker {
+    opacity: 0;
+  }
+
+  .pile[data-state='landed'] .sticker {
+    animation: land 0.7s var(--ease-out) both;
+    animation-delay: calc(var(--i) * 0.11s);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-60vh) rotate(40deg);
+  }
+}
+
+.project {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+}
+
+.project h2 {
+  font-size: clamp(2.5rem, 5.4vw, 5.75rem);
+  transform-origin: 0 50%;
+}
+
+.project h2[data-single] {
+  font-size: clamp(2.9rem, 7.3vw, 8rem);
+}
+
+.project .lead {
+  margin-top: 1.375rem;
+  max-width: 48ch;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.125rem 2.25rem;
+  margin: 1.75rem 0 2rem;
+}
+
+.figures > div {
+  max-width: 23ch;
+}
+
+.figures .display {
+  font-size: clamp(2.1rem, 3.5vw, 3.6rem);
+  white-space: nowrap;
+}
+
+.figures .display + p {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.scene {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.scene > :is(svg, canvas) {
+  display: block;
+  width: 100%;
+  max-height: max(20rem, 62svh);
+}
+
+.scene > canvas {
+  object-fit: contain;
+}
+
+canvas {
+  color: var(--ink);
+  border-color: var(--pop);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.controls p {
+  flex: 1 1 15rem;
+  max-width: 40ch;
+  font-size: 0.95rem;
+}
+
+#break {
+  min-width: 13rem;
+}
+
+.toastbox {
+  display: flex;
+  align-items: end;
+  justify-content: flex-end;
+  min-height: 5.25rem;
+}
+
+.toast {
+  padding: 0.875rem 1.25rem;
+  border-radius: 1.125rem 1.125rem 0.25rem 1.125rem;
+  background: var(--ink);
+  color: var(--bg);
+  line-height: 1.3;
+  animation: pop 0.5s var(--ease-out);
+}
+
+.toast strong {
+  display: block;
+  color: light-dark(var(--pop), var(--bg));
+  font: 800 1.15rem/1.25 var(--font-display);
+  font-stretch: 90%;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.7);
+  }
+}
+
+#clock {
+  font-size: clamp(4rem, min(13vw, 26svh), 13rem);
+  font-stretch: 60%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .project h2 {
+      animation: widen both linear;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+
+    .scene {
+      animation: rise both linear;
+      animation-timeline: view();
+      animation-range: entry 20% entry 100%;
+    }
+  }
+}
+
+@keyframes widen {
+  from {
+    transform: scaleX(0.55);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(22vh) rotate(5deg);
+  }
+}
+
+.strips {
+  display: flex;
+  min-height: 100svh;
+}
+
+.strip {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: clamp(5.625rem, 12svh, 7.5rem) clamp(1.125rem, 2.2vw, 2.25rem) 2.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  transition: flex-grow 0.8s var(--ease-out);
+}
+
+.strip:first-child {
+  padding-left: max(clamp(1.125rem, 2.2vw, 2.25rem), var(--gutter) - 2rem);
+}
+
+.strip h3 {
+  font-size: clamp(2rem, 3.3vw, 3.6rem);
+  font-stretch: 62%;
+  transition: font-stretch 0.8s var(--ease-out);
+}
+
+.strip :is(h3, .display) + p {
+  margin-top: 0.875rem;
+  max-width: 40ch;
+}
+
+.strip > :is(svg, canvas) {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 12.5rem;
+  max-height: 44svh;
+  object-fit: contain;
+  overflow: visible;
+}
+
+.strip .display {
+  font-size: clamp(4rem, 9vw, 9.5rem);
+  line-height: 0.8;
+}
+
+@media (width > 820px) {
+  .strip:is(:hover, :focus-within) {
+    flex-grow: 1.9;
+  }
+
+  .strip:is(:hover, :focus-within) h3 {
+    font-stretch: 108%;
+  }
+}
+
+.reminder {
+  animation: sway 4s ease-in-out infinite;
+}
+
+.reminder:nth-child(2) {
+  animation-delay: -1.3s;
+}
+
+.reminder:nth-child(3) {
+  animation-delay: -2.6s;
+}
+
+@keyframes sway {
+  from,
+  to {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(9px);
+  }
+}
+
+.teaching,
+.skills {
+  padding: clamp(6rem, 14svh, 8.75rem) var(--gutter) 5rem;
+}
+
+.teaching {
+  display: grid;
+  align-content: center;
+  gap: clamp(2.25rem, 7svh, 4.5rem);
+}
+
+:is(.teaching, .skills) h2 {
+  font-size: clamp(2.6rem, 7vw, 7rem);
+}
+
+.teaching .lead {
+  margin-top: 1.375rem;
+}
+
+.teaching ul {
+  border-top: 4px solid;
+}
+
+.teaching li {
+  padding: 0.16em 0;
+  border-bottom: 4px solid;
+  font: 900 clamp(1.6rem, 6.4vw, 7rem) / 1.05 var(--font-display);
+  font-stretch: 56%;
+  transition:
+    font-stretch 0.7s var(--ease-out),
+    background 0.3s,
+    color 0.3s;
+}
+
+.teaching li:hover {
+  background: var(--pop);
+  color: var(--on-pop);
+  font-stretch: 84%;
+}
+
+.skills dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 2rem 2.5rem;
+  margin: 2.75rem 0 4.5rem;
+}
+
+.skills dt {
+  margin-bottom: 0.5rem;
+  font: 800 1.5rem/1.1 var(--font-display);
+  font-stretch: 88%;
+}
+
+.skills h3 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+}
+
+.certificates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.875rem;
+}
+
+.certificates a {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  height: 100%;
+  padding: 1.375rem;
+  border-radius: 1.25rem;
+  background: var(--pop);
+  color: var(--on-pop);
+  transition:
+    border-radius 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+
+.certificates a:hover {
+  border-radius: 2.75rem;
+  transform: translateY(-0.375rem);
+}
+
+.certificates a:active {
+  transform: scale(0.98);
+}
+
+.certificates strong {
+  font: 800 1.35rem/1.12 var(--font-display);
+  font-stretch: 88%;
+}
+
+.contact {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1.875rem;
+  min-height: calc(100svh - 4rem + 1px);
+  padding: clamp(5.5rem, 13svh, 8.125rem) clamp(0.875rem, 2.2vw, 2.125rem) 1.5rem;
+}
+
+.contact .fit {
+  display: grid;
+  align-content: space-between;
+  gap: clamp(0.5rem, 1.6svh, 1rem);
+}
+
+.contact-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 2.5rem;
+  align-items: end;
+  font-size: clamp(1.0625rem, 1.35vw, 1.3rem);
+  line-height: 1.4;
+}
+
+.mail {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 0.625rem;
+  font: 800 clamp(1.3rem, 3.4vw, 2.8rem) / 1.2 var(--font-display);
+  font-stretch: 78%;
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.2em;
+}
+
+.mail:hover {
+  text-decoration-color: var(--pop);
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.contact-links a {
+  min-width: 2.75rem;
+}
+
+/* A phone on its side: start every column at the top, so nothing begins half cut. */
+@media (height <= 500px) {
+  .about,
+  .project {
+    align-items: start;
+  }
+
+  .pile {
+    margin-top: 0;
+  }
+}
+
+@media (width <= 820px) {
+  .about,
+  .project,
+  .contact-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pile {
+    width: min(78%, 26rem);
+    margin-bottom: 3.5rem;
+  }
+
+  .sticker {
+    font-size: clamp(0.8125rem, 4.3vw, 1.2rem);
+  }
+
+  .photo {
+    box-shadow: 0.75rem 0.75rem 0 var(--color-sea);
+  }
+
+  .project h2 {
+    font-size: clamp(1.9rem, 11.2vw, 4.5rem);
+  }
+
+  .project h2[data-single] {
+    font-size: 14.5vw;
+  }
+
+  .contact {
+    grid-template-rows: auto 1fr;
+  }
+
+  .contact-foot {
+    align-content: end;
+  }
+
+  .teaching li {
+    font-size: clamp(1.5rem, 8.4vw, 4rem);
+  }
+
+  .strips {
+    flex-direction: column;
+  }
+
+  .strip,
+  .strip:first-child {
+    flex: none;
+    padding: 2.5rem var(--gutter) 3rem;
+  }
+
+  .strip:first-child {
+    padding-top: 5.75rem;
+  }
+
+  .strip h3 {
+    font-stretch: 88%;
+  }
+}
+
+@media (max-aspect-ratio: 1) {
+  .contact {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+@media (height <= 500px) and (560px <= width <= 820px) {
+  .about,
+  .project {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pile {
+    width: 70%;
+  }
+
+  .sticker {
+    font-size: 0.95rem;
+  }
+
+  .project h2 {
+    font-size: 5.6vw;
+  }
+
+  .project h2[data-single] {
+    font-size: 7vw;
+  }
+}

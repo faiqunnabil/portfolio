@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: '*.{ts,tsx,css,json,md,yml}'
+      run: npx oxfmt --check --no-error-on-unmatched-pattern {staged_files}
+    lint:
+      glob: '*.{ts,tsx}'
+      run: npx oxlint --type-aware --deny-warnings {staged_files}
+    typecheck:
+      glob: '*.{ts,tsx}'
+      run: npx tsc
+    unit:
+      glob: 'src/**/*.{ts,tsx}'
+      run: npm test

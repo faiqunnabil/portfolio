@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import './styles/worlds.css' layer(components);
+@import './styles/landing.css' layer(components);
+@import './styles/timeline.css' layer(components);
+@import './styles/study.css' layer(components);
+
+@font-face {
+  font-family: 'Anybody';
+  src: url('@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-*: initial;
+  --color-sun: #ffcb05;
+  --color-fire: #ff4f1f;
+  --color-sea: #1f35ff;
+  --color-leaf: #00c76c;
+  --color-rose: #ff8fd0;
+  --color-grape: #5a22d6;
+  --color-sky: #63dcff;
+
+  --font-sans: 'Instrument Sans', sans-serif;
+  --font-display: 'Anybody', sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* On very large screens everything grows with the window. Browser zoom still works. */
+    font-size: max(100%, min(0.8vw, 1.5vh));
+
+    --gutter: max(clamp(1.125rem, 4vw, 4.5rem), (100vw - 112rem) / 2);
+    --clear-nav: clamp(5.5rem, 12svh, 7.5rem);
+    --curve: clamp(1.75rem, 4vw, 4rem);
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    background: #1b1204;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  :where(a, button, summary):not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 4px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  /* Moving focus upwards must not leave a control under the fixed navigation. */
+  main :is(a, button, summary) {
+    scroll-margin-block: var(--clear-nav) 1rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  :root[data-motion='off'] :is(*, ::before, ::after) {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    z-index: 2;
+    animation: flood 0.85s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  ::view-transition-group(title) {
+    z-index: 5;
+    animation-duration: 0.85s;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(title),
+  ::view-transition-new(title) {
+    width: auto;
+    height: 100%;
+  }
+
+  ::view-transition-group(nav) {
+    z-index: 9;
+  }
+}
+
+@keyframes flood {
+  from {
+    clip-path: circle(0 at var(--flood-x, 50%) var(--flood-y, 50%));
+  }
+  to {
+    clip-path: circle(142vmax at var(--flood-x, 50%) var(--flood-y, 50%));
+  }
+}

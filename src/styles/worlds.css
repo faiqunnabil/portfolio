@@ -1,0 +1,319 @@
+.w-sun {
+  --bg: light-dark(var(--color-sun), #1b1204);
+  --ink: light-dark(#1b1204, var(--color-sun));
+  --pop: var(--color-fire);
+  --on-pop: #1b0a04;
+  --tint: light-dark(#fff3bf, #120c02);
+  --body: var(--ink);
+}
+
+.w-fire {
+  --bg: light-dark(var(--color-fire), #210a03);
+  --ink: light-dark(#1c0903, #ff7a52);
+  --pop: var(--color-sun);
+  --on-pop: #1c0903;
+  --tint: light-dark(#ffe2d6, #150602);
+  --body: var(--ink);
+}
+
+.w-sea {
+  --bg: light-dark(var(--color-sea), #060b3d);
+  --ink: light-dark(#fff, #b3c0ff);
+  --pop: var(--color-sky);
+  --on-pop: #04093a;
+  --tint: light-dark(#dfe6ff, #040728);
+  --body: light-dark(#04093a, #b3c0ff);
+}
+
+.w-leaf {
+  --bg: light-dark(var(--color-leaf), #021a0e);
+  --ink: light-dark(#021a0e, #2ee592);
+  --pop: #e2ff3d;
+  --on-pop: #021a0e;
+  --tint: light-dark(#d3f9e3, #011008);
+  --body: var(--ink);
+}
+
+.w-rose {
+  --bg: light-dark(var(--color-rose), #2b0419);
+  --ink: light-dark(#2b0419, var(--color-rose));
+  --pop: light-dark(var(--color-sea), #8fa0ff);
+  --on-pop: light-dark(#fff, #04093a);
+  --tint: light-dark(#ffe6f4, #1b0210);
+  --body: var(--ink);
+}
+
+.w-grape {
+  --bg: light-dark(var(--color-grape), #180640);
+  --ink: light-dark(#fff, #cdb4ff);
+  --pop: var(--color-rose);
+  --on-pop: #2b0419;
+  --tint: light-dark(#eadfff, #0f0329);
+  --body: light-dark(#180640, #cdb4ff);
+}
+
+.w-sky {
+  --bg: light-dark(var(--color-sky), #03202b);
+  --ink: light-dark(#03202b, var(--color-sky));
+  --pop: light-dark(var(--color-grape), #cdb4ff);
+  --on-pop: light-dark(#fff, #180640);
+  --tint: light-dark(#dcf7ff, #02141b);
+  --body: var(--ink);
+}
+
+.world {
+  position: relative;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Set by the client, so that panels never cover each other without it. */
+.world[data-stacked] {
+  position: sticky;
+  top: var(--stick, 0);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+
+.lead {
+  max-width: 54ch;
+  font-size: clamp(1.0625rem, 1.35vw, 1.35rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Chips of another world: filled with its color, or with its ink on a dark page. */
+.chip {
+  background: light-dark(var(--bg), var(--ink));
+  color: light-dark(var(--ink), var(--bg));
+}
+
+.nav {
+  position: fixed;
+  z-index: 50;
+  top: clamp(0.625rem, 1.6vw, 1.375rem);
+  right: clamp(0.625rem, 1.6vw, 1.375rem);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.875rem;
+  background: var(--ink);
+  color: var(--bg);
+  transition:
+    background 0.35s,
+    color 0.35s;
+  view-transition-name: nav;
+}
+
+.nav ul {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.nav :is(a, button) {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.625rem;
+  font: 700 0.95rem var(--font-display);
+  font-stretch: 88%;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    font-stretch 0.35s var(--ease-out);
+}
+
+.nav :is(a, button):hover {
+  background: var(--pop);
+  color: var(--on-pop);
+  font-stretch: 104%;
+}
+
+.nav :is(a, button):active {
+  scale: 0.94;
+}
+
+.nav :focus-visible {
+  outline-color: var(--bg);
+  outline-offset: -5px;
+}
+
+.nav [data-motion-toggle] .when-paused,
+.nav [aria-pressed='true'][data-motion-toggle] .when-playing {
+  display: none;
+}
+
+.nav [aria-pressed='true'][data-motion-toggle] .when-paused {
+  display: block;
+}
+
+.skip {
+  position: fixed;
+  z-index: 60;
+  top: 0.625rem;
+  left: 0.625rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #1b1204;
+  color: var(--color-sun);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+
+.skip:focus {
+  translate: none;
+  outline-color: #fff;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.375rem;
+  padding: 0 1.375rem;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
+  font: 800 1.125rem var(--font-display);
+  font-stretch: 90%;
+  transition:
+    font-stretch 0.5s var(--ease-out),
+    transform 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.btn:is(:hover, [data-force='hover'], [aria-pressed='true']) {
+  background: var(--pop);
+  color: var(--on-pop);
+}
+
+.btn:is(:hover, [data-force='hover']) {
+  font-stretch: 120%;
+}
+
+.btn:is(:active, [data-force='press']) {
+  transform: scale(0.96);
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3rem;
+  font: 800 clamp(1.25rem, 1.8vw, 1.75rem) / 1.1 var(--font-display);
+  font-stretch: 76%;
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.28em;
+  transition: font-stretch 0.5s var(--ease-out);
+}
+
+.go svg {
+  flex: none;
+  width: 1.625rem;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.go:is(:hover, [data-force='hover']),
+:hover > .go {
+  font-stretch: 104%;
+}
+
+.go:is(:hover, [data-force='hover']) svg {
+  transform: translateX(0.5rem);
+}
+
+.go:is(:active, [data-force='press']) {
+  transform: scale(0.97);
+}
+
+:is(.btn, .go)[data-force='focus'] {
+  outline: 4px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.mark {
+  padding: 0.06em 0.22em 0.1em;
+  border-radius: 0.35em;
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.mark:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+  margin-top: -1px;
+  padding: 0.5rem clamp(0.875rem, 2.2vw, 2.125rem);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (width <= 820px) {
+  .nav {
+    left: 0.625rem;
+    right: 0.625rem;
+    justify-content: space-between;
+  }
+
+  .nav ul {
+    justify-content: space-between;
+  }
+
+  .nav nav {
+    flex: 1;
+  }
+
+  .nav :is(a, button) {
+    min-width: clamp(2.125rem, 12vw, 2.75rem);
+    padding-inline: clamp(0.125rem, 1.6vw, 0.5rem);
+    font-size: 0.88rem;
+  }
+
+  .btn {
+    min-height: 3.5rem;
+    padding: 0 1.25rem;
+    font-size: 1rem;
+  }
+}
+
+/* The name and About are one swipe away on a phone, and the bar has no room for them. */
+@media (width <= 480px) {
+  .nav .spare {
+    display: none;
+  }
+}
+
+@media (width <= 380px) {
+  .nav,
+  .nav ul {
+    gap: 0;
+  }
+
+  .nav a {
+    font-stretch: 68%;
+  }
+}
